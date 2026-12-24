@@ -3,20 +3,14 @@ import "@fontsource-variable/anek-devanagari/wdth.css";
 import "@fontsource/belleza/latin-400.css";
 import "@fontsource/mukta/400.css";
 import "@fontsource/mukta/600.css";
+import "@astryxdesign/core/astryx.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Gharchi Bhakar | Handmade kadak bhakri from Solapur",
-  description:
-    "Shop Bajrichi Kadak Bhakri, Shengdana Chutney, Jawas Chutney, Karol Chutney and handmade faral from Gharchi Bhakar, made by Shri Sadguru Gruh Udyog Samuh in Solapur.",
-  openGraph: {
-    type: "website",
-    title: "Gharchi Bhakar | Solapur",
-    description:
-      "Shop handmade Solapur bhakri, dry chutneys and faral. Retail, wholesale and private label enquiries welcome.",
-  },
+  title: "Gharchi Bhakar | A site about bhakri",
+  description: "Bhakri, the hand-patted flatbread of the Deccan: five flours, four steps, and one you can pat out yourself.",
 };
-export const viewport: Viewport = { themeColor: "#fdf3eb" };
+export const viewport: Viewport = { themeColor: "#f7edf2" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

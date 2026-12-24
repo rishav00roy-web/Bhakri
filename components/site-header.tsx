@@ -1,14 +1,12 @@
 "use client";
 
 import { useRef } from "react";
-import { messages, phone, whatsapp } from "@/lib/content";
-import { CartButton } from "./cart";
 
 const main = [
   ["Home", "#home"],
-  ["The range", "#range"],
-  ["Our story", "#story"],
-  ["Wholesale", "#wholesale"],
+  ["Five flours", "#flours"],
+  ["Pat one out", "#make"],
+  ["Kadak", "#kadak"],
 ];
 
 function Roll({ children }: { children: string }) {
@@ -26,10 +24,6 @@ function Roll({ children }: { children: string }) {
 export function Logo() {
   return (
     <a className="logo" href="#home" aria-label="Gharchi Bhakar, home">
-      <svg viewBox="15 11 34 41" aria-hidden="true">
-        <path d="M19 40h26M22 44q10 9 20 0M32 36V19m0 10q-9-1-9-9 7 1 9 9m0 4q9-1 9-9-7 1-9 9" />
-        <circle cx="32" cy="14.5" r="1.7" />
-      </svg>
       <strong lang="mr">घरची भाकर</strong>
       <span>Gharchi Bhakar</span>
     </a>
@@ -42,7 +36,12 @@ export function SiteHeader() {
   return (
     <>
       <header className="site-head">
-        <CartButton />
+        <a className="pill-pair" href="#make">
+          <span className="pill">
+            <Roll>Pat one</Roll>
+          </span>
+          <span className="dot plus" aria-hidden="true" />
+        </a>
         <button className="pill-pair" type="button" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
           <span className="pill">
             <Roll>Menu</Roll>
@@ -65,15 +64,6 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
-          <p>
-            <a href="#delivery" onClick={close}>
-              Delivery
-            </a>
-            <a href={phone.href}>{phone.label}</a>
-            <a href={whatsapp(messages.feedback)} target="_blank" rel="noreferrer">
-              Share feedback
-            </a>
-          </p>
         </nav>
       </dialog>
     </>
