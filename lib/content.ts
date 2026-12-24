@@ -4,6 +4,7 @@ export type Product = {
   id: string;
   name: string;
   category: Category;
+  /** File name in public/images. `cut-` in front gives the cut-out without a background. */
   image: string;
   type: string;
   description: string;
@@ -31,7 +32,7 @@ export const products: Product[] = [
     id: "bajri",
     name: "Bajrichi Kadak Bhakri",
     category: "bhakri",
-    image: "bajri-bhakri.webp",
+    image: "bajri-bhakri",
     type: "Pearl millet",
     description:
       "A Solapur staple with a toasted finish, made for pairing with a meal or dry chutney.",
@@ -41,7 +42,7 @@ export const products: Product[] = [
     id: "jowar",
     name: "Jwarichi Kadak Bhakri",
     category: "bhakri",
-    image: "jowar-bhakri.webp",
+    image: "jowar-bhakri",
     type: "Sorghum",
     description: "A familiar jowar bhakri, prepared in a crisp, traditional style.",
     serving: "Pair with Shengdana Chutney or serve as part of an everyday meal.",
@@ -50,7 +51,7 @@ export const products: Product[] = [
     id: "shengdana",
     name: "Shengdana Chutney",
     category: "chutney",
-    image: "shengdana-chutney.webp",
+    image: "shengdana-chutney",
     type: "Dry chutney",
     description:
       "A bold, savoury dry chutney that brings a familiar Solapur touch to the table.",
@@ -60,7 +61,7 @@ export const products: Product[] = [
     id: "jawas",
     name: "Jawas Chutney",
     category: "chutney",
-    image: "jawas-chutney.webp",
+    image: "jawas-chutney",
     type: "Dry chutney",
     description: "A toasted, deeply savoury chutney for everyday meals and traditional pairings.",
     serving: "Serve in a small portion with bhakri or dal and rice.",
@@ -69,7 +70,7 @@ export const products: Product[] = [
     id: "karol",
     name: "Karol Chutney",
     category: "chutney",
-    image: "karol-chutney.webp",
+    image: "karol-chutney",
     type: "Dry chutney",
     description: "A traditional seed chutney with a rich, roasted character.",
     serving: "Pair with kadak bhakri or add to a meal as a dry condiment.",
@@ -78,7 +79,7 @@ export const products: Product[] = [
     id: "ladoo",
     name: "Shengdana Ladoo",
     category: "snack",
-    image: "shengdana-ladoo.webp",
+    image: "shengdana-ladoo",
     type: "Traditional sweet",
     description: "A handmade peanut ladoo for a small sweet moment or festive sharing.",
     serving: "Enjoy with tea or serve after a meal.",
@@ -87,7 +88,7 @@ export const products: Product[] = [
     id: "chakli",
     name: "Chakli",
     category: "snack",
-    image: "chakli.webp",
+    image: "chakli",
     type: "Savoury faral",
     description: "A crisp, ridged spiral that belongs on a faral plate and a tea-time table.",
     serving: "Serve on its own or add to a festive faral platter.",
@@ -96,7 +97,7 @@ export const products: Product[] = [
     id: "khakhra",
     name: "Khakhra",
     category: "snack",
-    image: "khakhra.webp",
+    image: "khakhra",
     type: "Crisp snack",
     description: "A thin, crisp round for a light snack or an easy accompaniment.",
     serving: "Enjoy on its own or alongside a dry chutney.",
@@ -105,7 +106,7 @@ export const products: Product[] = [
     id: "bhakarwadi",
     name: "Bhakarwadi",
     category: "snack",
-    image: "bhakarwadi.webp",
+    image: "bhakarwadi",
     type: "Savoury faral",
     description: "A crisp, rolled savoury bite with its distinctive layered centre.",
     serving: "Serve with tea or as part of a sharing platter.",

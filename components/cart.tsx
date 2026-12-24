@@ -216,8 +216,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 export function CartButton() {
   const { count, open } = useCart();
   return (
-    <button className="cart-button" type="button" onClick={open}>
-      Cart <span aria-label={`${count} items`}>{count}</span>
+    <button className="pill-pair" type="button" onClick={open} aria-label={`Open cart, ${count} items`}>
+      <span className="pill">Cart</span>
+      <span className="dot">{count}</span>
     </button>
   );
 }

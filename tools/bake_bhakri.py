@@ -1,4 +1,4 @@
-"""Bakes the bhakri's surface (colour, normal, height, outline) and the limewash wall.
+"""Bakes the bhakri's surface (colour, normal, height, outline).
 
 Run from the project root:  python3 tools/bake_bhakri.py
 """
@@ -139,11 +139,3 @@ for size, tag in ((2048, ""), (1024, "-sm")):
         im.save(f"public/bhakri/{name}{tag}.webp", quality=q, method=5)
 save("height.webp", disp, quality=95)
 json.dump([round(float(v), 4) for v in radius[::2]], open("lib/outline.json", "w"))
-
-# Limewashed wall: broad overlapping brush strokes in the blue of old Maharashtrian houses. Tiles.
-M = 1024
-stroke = np.fft.irfft2(np.fft.rfft2(noise(M, 1.6, 2 / M, 1, seed=20)) * np.exp(-((np.fft.fftfreq(M)[:, None] * 40) ** 2)), s=(M, M))
-stroke /= stroke.std()
-wash = noise(M, 2.6, 2 / M, 90 / M, seed=21) * 0.6 + stroke * 0.35 + noise(M, 0.4, 100 / M, 0.5, seed=22) * 0.12
-wall = mix(np.broadcast_to(rgb(27, 84, 150), (M, M, 3)).astype(np.float32), rgb(52, 118, 184), step(-2.4, 2.8, wash))
-save("wall.webp", wall, quality=72)

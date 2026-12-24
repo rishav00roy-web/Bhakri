@@ -140,6 +140,8 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 /
 
 export type BhakriScene = {
   snap: () => void;
+  /** How many places the bhakri has rolled away from centre. Negative is to the left. */
+  travel: (distance: number) => void;
   dispose: () => void;
 };
 
@@ -191,13 +193,13 @@ export async function createBhakri(
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
-  const wallBounce = new THREE.DirectionalLight(0x6aa8ff, 0.9);
+  const wallBounce = new THREE.DirectionalLight(0xff9a5c, 0.7);
   wallBounce.position.set(5, -3, 2);
   scene.add(wallBounce);
 
   const wall = new THREE.Mesh(
     new THREE.PlaneGeometry(40, 40),
-    new THREE.ShadowMaterial({ color: 0x06204a, opacity: 0.5 }),
+    new THREE.ShadowMaterial({ color: 0x4a1218, opacity: 0.3 }),
   );
   wall.receiveShadow = true;
   scene.add(wall);
@@ -257,7 +259,7 @@ export async function createBhakri(
   const drag = { active: false, moved: 0, x: 0, y: 0, yaw: 0, pitch: 0, spin: 0 };
   let brokenAt = -1;
   let now = 0;
-  let scroll = 0;
+  let travel = 0;
   let intro = options.reducedMotion ? 1 : 0;
 
   function layout() {
@@ -266,6 +268,14 @@ export async function createBhakri(
     renderer.setSize(box.width, box.height, false);
     camera.aspect = box.width / box.height;
     camera.updateProjectionMatrix();
+    place(box);
+    const reach = placed.scale.x * 2.2;
+    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.5, far: 24 });
+    sun.shadow.camera.updateProjectionMatrix();
+  }
+
+  /** Follows the slot, which slides along with the other products. */
+  function place(box: DOMRect) {
     const perPixel = (2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / box.height;
     const s = slot.getBoundingClientRect();
     placed.position.set(
@@ -275,12 +285,9 @@ export async function createBhakri(
     );
     const scale = (Math.min(s.width, s.height) / 2) * perPixel;
     placed.scale.setScalar(scale);
-    wall.position.z = -0.75 * scale;
+    wall.position.z = -0.4 * scale;
     sun.target.position.copy(placed.position);
     sun.position.copy(placed.position).add(new THREE.Vector3(-6, 6, 4.4));
-    const reach = scale * 2.2;
-    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.5, far: 24 });
-    sun.shadow.camera.updateProjectionMatrix();
   }
 
   const scratch = new THREE.Vector3();
@@ -342,6 +349,8 @@ export async function createBhakri(
 
   function draw(delta: number) {
     now += delta;
+    placed.visible = Math.abs(travel) < 1.6;
+    if (placed.visible) place(canvas.getBoundingClientRect());
     if (!options.reducedMotion) {
       intro = Math.min(1, intro + delta / 1.5);
       if (!drag.active) drag.spin += delta * 0.07;
@@ -357,13 +366,13 @@ export async function createBhakri(
     // Arrives with a flip, the way it leaves the tawa.
     const flip = (1 - easeOut(intro)) * -Math.PI * 0.95;
     tilted.rotation.set(
-      1.02 + flip + lean.y * 0.14 + drag.pitch - scroll * 0.75,
+      1.02 + flip + lean.y * 0.14 + drag.pitch,
       0,
-      0.16 - lean.x * 0.2 - drag.yaw,
+      0.16 - lean.x * 0.2 - drag.yaw - travel * 0.35,
       "XZY",
     );
     tilted.position.y = options.reducedMotion ? 0 : Math.sin(now * 0.9) * 0.018 + (1 - easeOut(intro)) * 0.5;
-    spun.rotation.y = 0.5 + drag.spin;
+    spun.rotation.y = 0.5 + drag.spin - travel * 2.4;
     poseBreak();
     renderer.render(scene, camera);
   }
@@ -380,7 +389,7 @@ export async function createBhakri(
     normal.set(0, 1, 0).transformDirection(spun.matrixWorld);
     plane.setFromNormalAndCoplanarPoint(normal, spun.getWorldPosition(new THREE.Vector3()));
     const point = raycaster.ray.intersectPlane(plane, new THREE.Vector3());
-    if (!point) return null;
+    if (!point || !placed.visible) return null;
     spun.worldToLocal(point);
     return Math.hypot(point.x, point.z) < 1 ? point : null;
   }
@@ -411,14 +420,10 @@ export async function createBhakri(
     if (drag.moved < 6) snap(hit(event) ?? undefined);
   };
   const cancel = () => (drag.active = false);
-  const onScroll = () => {
-    scroll = THREE.MathUtils.clamp(window.scrollY / Math.max(canvas.clientHeight, 1), 0, 1);
-  };
   canvas.addEventListener("pointerdown", down);
   window.addEventListener("pointermove", move);
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointercancel", cancel);
-  window.addEventListener("scroll", onScroll, { passive: true });
 
   let last = 0;
   const frame = (time: number) => {
@@ -433,12 +438,15 @@ export async function createBhakri(
   visible.observe(canvas);
 
   layout();
-  onScroll();
   draw(0);
   options.onReady();
 
   return {
     snap: () => snap(),
+    travel(distance) {
+      travel = distance;
+      if (options.reducedMotion) draw(1 / 60);
+    },
     dispose() {
       renderer.setAnimationLoop(null);
       resize.disconnect();
@@ -447,7 +455,6 @@ export async function createBhakri(
       window.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
       canvas.removeEventListener("pointercancel", cancel);
-      window.removeEventListener("scroll", onScroll);
       disc.dispose();
       pieces.forEach(({ mesh }) => {
         mesh.geometry.dispose();

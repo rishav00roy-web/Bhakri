@@ -1,7 +1,7 @@
 import { solapur, towns } from "@/lib/content";
 
 const W = 1000;
-const H = 470;
+const H = 490;
 const place = ({ lat, lon }: { lat: number; lon: number }) => ({
   x: 60 + ((lon - 72.88) / (76.62 - 72.88)) * 850,
   y: 60 + ((19.08 - lat) / (19.08 - 17.66)) * 340,
