@@ -6,6 +6,3 @@ next-env.d.ts
 .env*
 .vercel
 .DS_Store
-
-# Mahaputra is licensed for personal use only, so it stays out of this public repository
-public/fonts/

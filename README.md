@@ -16,8 +16,7 @@ npm run build   # static site in out/
 
 ## Heading font
 
-Headings use Mahaputra by Putracetol Studio. The copy supplied is licensed for personal use only, so the file is not in this
-repository. Put it at `public/fonts/mahaputra.woff2`; without it headings fall back to Belleza. Buy the commercial licence
-from putracetol.com before the site goes public. The font is Latin only, so Marathi is set in Anek Devanagari.
+Headings use Mahaputra by Putracetol Studio (`public/fonts/mahaputra.woff2`), Latin only, so Marathi is set in Anek Devanagari.
+The font is covered by its own licence from the maker, not by this repository.
 
 The packs are a design proposal, and all pictures are computer-made.
