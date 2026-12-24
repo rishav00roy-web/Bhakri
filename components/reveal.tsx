@@ -5,14 +5,12 @@ import { useEffect, useRef } from "react";
 type Props = {
   children: string;
   as?: "h1" | "h2" | "h3" | "p";
-  /** Letters rise one by one in titles; whole words do in running text. */
-  by?: "letter" | "word";
   className?: string;
   id?: string;
 };
 
 /** Text that rises into place the first time it is seen. Screen readers get the plain sentence. */
-export function Reveal({ children, as: Tag = "p", by = "word", className = "", id }: Props) {
+export function Reveal({ children, as: Tag = "p", className = "", id }: Props) {
   const ref = useRef<HTMLHeadingElement & HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -29,7 +27,6 @@ export function Reveal({ children, as: Tag = "p", by = "word", className = "", i
     return () => observer.disconnect();
   }, []);
 
-  let n = 0;
   return (
     <Tag ref={ref} id={id} className={`reveal ${className}`}>
       <span className="visually-hidden">{children}</span>
@@ -38,11 +35,7 @@ export function Reveal({ children, as: Tag = "p", by = "word", className = "", i
           <span key={i}>
             {i > 0 && " "}
             <span className="mask">
-              {(by === "letter" ? [...word] : [word]).map((part, j) => (
-                <span key={j} style={{ "--n": n++ } as React.CSSProperties}>
-                  {part}
-                </span>
-              ))}
+              <span style={{ "--n": i } as React.CSSProperties}>{word}</span>
             </span>
           </span>
         ))}

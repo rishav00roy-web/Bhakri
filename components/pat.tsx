@@ -5,46 +5,34 @@ import { steps } from "@/lib/content";
 import { BadgeShape } from "./badge";
 import { Reveal } from "./reveal";
 
-const PATS = 7;
+/** dough-0 is the ball, dough-6 the flat round, dough-7 the cooked bhakri. */
+const FLAT = 6;
+const COOKED = 7;
+const step = (frame: number) => (frame === COOKED ? 3 : frame === FLAT ? 2 : frame > 0 ? 1 : 0);
 
-/** Pat a ball of dough out by hand, then cook it. */
 export function Pat() {
-  const [pats, setPats] = useState(0);
-  const [cooked, setCooked] = useState(false);
-  const flat = pats === PATS;
-  const step = cooked ? 3 : flat ? 2 : pats > 0 ? 1 : 0;
-
-  const press = () => {
-    if (cooked) {
-      setCooked(false);
-      setPats(0);
-    } else if (flat) setCooked(true);
-    else setPats(pats + 1);
-  };
-
+  const [frame, setFrame] = useState(0);
+  const label = ["Pat the dough", "Pat again", "Put it on the fire", "Make another"][
+    frame === COOKED ? 3 : frame === FLAT ? 2 : frame ? 1 : 0
+  ];
   return (
     <section className="make" id="make">
-      <Reveal as="h2" by="letter" className="title">
+      <Reveal as="h2" className="title">
         Pat one out
       </Reveal>
       <div className="board">
-        <button
-          className="dough"
-          type="button"
-          onClick={press}
-          data-cooked={cooked}
-          style={{ "--size": 0.34 + (pats / PATS) * 0.66, "--spin": `${pats * 47}deg`, "--ball": 1 - pats / PATS } as React.CSSProperties}
-        >
+        <button className="dough" type="button" onClick={() => setFrame((frame + 1) % (COOKED + 1))} data-frame={frame}>
           <BadgeShape />
-          <span className="round" key={pats}>
-            <img src="images/dough.webp" alt="" width={1000} height={960} />
-            <img className="done" src="images/jowar.webp" alt="" width={1000} height={960} />
+          <span className="round" key={frame} style={{ "--turn": `${frame * 40}deg` } as React.CSSProperties}>
+            {Array.from({ length: COOKED + 1 }, (_, i) => (
+              <img key={i} data-shown={i === frame} src={`images/dough-${i}.webp`} alt="" width={850} height={850} />
+            ))}
           </span>
-          <span className="pat-label">{cooked ? "Make another" : flat ? "Put it on the fire" : pats ? "Pat again" : "Pat the dough"}</span>
+          <span className="pat-label">{label}</span>
         </button>
         <ol>
           {steps.map(([name, text], i) => (
-            <li key={name} aria-current={i === step ? "step" : undefined}>
+            <li key={name} aria-current={i === step(frame) ? "step" : undefined}>
               <h3>{name}</h3>
               <p>{text}</p>
             </li>
@@ -52,7 +40,7 @@ export function Pat() {
         </ol>
       </div>
       <p className="visually-hidden" role="status">
-        {cooked ? "The bhakri is cooked." : flat ? "The dough is flat and ready for the fire." : ""}
+        {frame === COOKED ? "The bhakri is cooked." : frame === FLAT ? "The dough is flat and ready for the fire." : ""}
       </p>
     </section>
   );

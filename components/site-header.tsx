@@ -4,9 +4,9 @@ import { useRef } from "react";
 
 const main = [
   ["Home", "#home"],
-  ["Five flours", "#flours"],
+  ["Three grains", "#flours"],
   ["Pat one out", "#make"],
-  ["Kadak", "#kadak"],
+  ["Soft or kadak", "#kadak"],
 ];
 
 function Roll({ children }: { children: string }) {
@@ -24,8 +24,8 @@ function Roll({ children }: { children: string }) {
 export function Logo() {
   return (
     <a className="logo" href="#home" aria-label="Gharchi Bhakar, home">
-      <strong lang="mr">घरची भाकर</strong>
-      <span>Gharchi Bhakar</span>
+      <strong>Gharchi Bhakar</strong>
+      <span lang="mr">घरची भाकर</span>
     </a>
   );
 }
@@ -36,11 +36,11 @@ export function SiteHeader() {
   return (
     <>
       <header className="site-head">
-        <a className="pill-pair" href="#make">
+        <a className="pill-pair" href="#flours">
           <span className="pill">
-            <Roll>Pat one</Roll>
+            <Roll>The grains</Roll>
           </span>
-          <span className="dot plus" aria-hidden="true" />
+          <span className="dot down" aria-hidden="true" />
         </a>
         <button className="pill-pair" type="button" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
           <span className="pill">

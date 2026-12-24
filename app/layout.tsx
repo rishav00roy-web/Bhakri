@@ -7,8 +7,8 @@ import "@astryxdesign/core/astryx.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Gharchi Bhakar | A site about bhakri",
-  description: "Bhakri, the hand-patted flatbread of the Deccan: five flours, four steps, and one you can pat out yourself.",
+  title: "Gharchi Bhakar | Bhakri from home",
+  description: "Jowar, bajri and nachni bhakri, the flatbread of the Deccan. Three grains, four steps, and one you can pat out yourself.",
 };
 export const viewport: Viewport = { themeColor: "#f7edf2" };
 

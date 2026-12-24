@@ -1,10 +1,7 @@
-"""Cut the bhakris out of their plates and derive the colour studies and the raw dough.
-
-Usage: python cut_bhakris.py <folder with jowar-bhakri.webp and bajri-bhakri.webp> <output folder>
-"""
+"""Cut the bhakris out of their plates and derive the colour studies and the raw dough."""
 import cv2, numpy as np, sys
 from PIL import Image
-src, out = sys.argv[1], sys.argv[2]
+src, out = "/tmp/orig", "/root/art/tex"
 
 def cut(name, rect):
     im = cv2.imread(f"{src}/{name}")
@@ -39,18 +36,19 @@ def grade(a, lab):
     r = cv2.cvtColor(np.clip(l, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
     return np.dstack([r, a[..., 3]])
 
-j = cut("jowar-bhakri.webp", (594, 588, 505, 488))
-b = cut("bajri-bhakri.webp", (585, 580, 492, 378))
-save(j, "jowar"); save(b, "bajri");
-save(grade(j, (104, 140, 151)), "nachni")
-save(np.ascontiguousarray(np.rot90(grade(j, (208, 130, 144)))), "tandul")
-save(np.ascontiguousarray(np.rot90(grade(j, (188, 136, 178)), 2)), "maka")
-# Raw dough: the same round with the char smoothed away
-base = grade(j, (190, 130, 142))
-rgb = base[..., :3].copy(); rgb[base[..., 3] < 200] = rgb[base[..., 3] > 200].mean(0)
-flat = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
-low = cv2.GaussianBlur(flat, (0, 0), 60)
-fine = flat[..., 0] - cv2.GaussianBlur(flat[..., 0], (0, 0), 5)
-r = low.copy(); r[..., 0] += fine.clip(-7, 7) * .8
-r = cv2.cvtColor(r.clip(0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
-save(np.dstack([r, base[..., 3]]), "dough")
+
+j = cut("jowar-bhakri.webp", (594, 588, 505, 488)); b = cut("bajri-bhakri.webp", (585, 580, 492, 378)); k = cut("range.webp", (1190, 432, 435, 350))
+n = grade(k, (88, 143, 146)); n[..., :3] = np.clip(n[..., :3].astype(float) * 1.0, 0, 255)
+import json
+for name, a in dict(jowar=j, bajri=b, nachni=n).items():
+    a = np.ascontiguousarray(a); m = (a[..., 3] > 128).astype(np.uint8)
+    h, w = m.shape; yy, xx = np.nonzero(m); cx, cy = (xx.min()+xx.max())/2, (yy.min()+yy.max())/2
+    rad = []
+    for t in np.linspace(0, 2*np.pi, 360, endpoint=False):
+        q = np.arange(0, max(w, h)); X = (cx+np.cos(t)*q).astype(int); Y = (cy-np.sin(t)*q).astype(int)
+        ok = (X >= 0)&(X < w)&(Y >= 0)&(Y < h); v = np.zeros(len(q)); v[ok] = m[Y[ok], X[ok]]
+        rad.append(float(np.nonzero(v)[0].max()-3))
+    json.dump(dict(w=w, h=h, cx=cx, cy=cy, r=rad), open(f"{out}/{name}.json", "w"))
+    rgb = a[..., :3].copy()
+    fill = cv2.inpaint(rgb, (1-cv2.erode(m, np.ones((5,5),np.uint8)))*255, 6, cv2.INPAINT_TELEA) if False else rgb
+    Image.fromarray(fill).save(f"{out}/{name}.png")
